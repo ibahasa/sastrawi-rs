@@ -97,8 +97,9 @@ impl MorphAnalyzer {
             }
         };
 
-        // Short words — too risky to analyze
-        if normalized.len() < 4 {
+        // Short words, or non-ASCII input (loanword/diacritics) which the byte-indexed affix rules
+        // cannot slice safely without panicking — skip analysis. (ibahasa 0.5.2)
+        if normalized.len() < 4 || !normalized.is_ascii() {
             return MorphAnalysis {
                 word: normalized,
                 prefix: None,

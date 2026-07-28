@@ -20,7 +20,7 @@ Add to `Cargo.toml`:
 
 ```toml
 [dependencies]
-sastrawi-rs = "0.5.1"
+sastrawi-rs = "0.5.2"
 ```
 
 This crate provides **two independent stemmers** that share the same zero-copy, FST-based architecture:

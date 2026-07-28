@@ -153,6 +153,13 @@ impl<'a> Stemmer<'a> {
 
         let original_word = base.to_lowercase();
 
+        // Non-ASCII input (loanword/diacritics: "café", "nêrakakatut") is not an Indonesian root
+        // and cannot be affix-stripped — the byte-indexed affixation rules would slice inside a
+        // multi-byte char and panic. Return it unchanged. (ibahasa 0.5.2)
+        if !original_word.is_ascii() {
+            return Cow::Owned(original_word);
+        }
+
         if self.dictionary.find(&original_word) {
             return Cow::Owned(original_word);
         }
