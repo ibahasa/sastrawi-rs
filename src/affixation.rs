@@ -29,15 +29,28 @@ impl<'a> Affixation<'a> {
             removed_prefix = prefix;
             mutable_word = result;
 
-            if self.dictionary.find(&mutable_word) {
+            // Precedence between the bare stripped form and its morphophonemic restorations.
+            // For mem-/men-/meny- (and pe- mirrors), the RESTORED root is the correct one — the
+            // bare vowel form is frequently a coincidental dictionary word: "memasak" strips to
+            // "asak" (which *is* a word) but the root is "masak" (recoding "m"+"asak"). So try the
+            // recodings FIRST there. EXCEPTION: meng-/peng- + vowel (recoding ["ng","k"]), where the
+            // bare vowel-initial root is usually correct ("mengaku" → "aku", not "kaku"); keep that
+            // bare-first.
+            let prefer_bare = recoding_char.len() == 2
+                && recoding_char[0] == "ng"
+                && recoding_char[1] == "k";
+
+            if prefer_bare && self.dictionary.find(&mutable_word) {
                 return (true, mutable_word);
             }
-
-            for character in recoding_char {
+            for character in &recoding_char {
                 let recoded = format!("{}{}", character, mutable_word);
                 if self.dictionary.find(&recoded) {
                     return (true, recoded);
                 }
+            }
+            if !prefer_bare && self.dictionary.find(&mutable_word) {
+                return (true, mutable_word);
             }
         }
 

@@ -1,6 +1,6 @@
 [package]
 name = "sastrawi-rs"
-version = "0.5.2"
+version = "0.5.3"
 edition = "2024"
 authors = ["ibahasa Team <halo@ibahasa.com>"]
 license = "MIT"
